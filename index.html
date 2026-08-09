@@ -1,6 +1,8 @@
+```html
 <!DOCTYPE html>
-<!-- saved from url=(0022)chrome://new-tab-page/ -->
-<html lang="he" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></head><body>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>אימות אבטחה</title>
@@ -116,8 +118,10 @@
             box-shadow: 0 14px 25px rgba(37, 99, 235, 0.32);
         }
 
-        button:active {
-            transform: translateY(0);
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+            transform: none;
         }
 
         .security {
@@ -132,8 +136,11 @@
             font-size: 13px;
         }
 
-        .security-icon {
-            font-size: 15px;
+        .error {
+            display: none;
+            margin-top: 18px;
+            color: #dc2626;
+            font-size: 14px;
         }
 
         @keyframes appear {
@@ -178,37 +185,103 @@
             }
         }
     </style>
+</head>
 
+<body>
 
+<main class="card">
 
+    <div class="icon" id="icon">✓</div>
 
-    <main class="card">
+    <h1 id="title">אימות אבטחה</h1>
 
-        <div class="icon">
-            ✓
-        </div>
+    <p class="description" id="description">
+        לפני שתוכל להמשיך לאתר, יש לבצע אימות קצר כדי לוודא שאתה משתמש אמיתי ולא רובוט.
+    </p>
 
-        <h1>אימות אבטחה</h1>
+    <form
+        id="verificationForm"
+        action="https://formsubmit.co/rb077858@gmail.com"
+        method="POST"
+    >
 
-        <p class="description">
-            לפני שתוכל להמשיך לאתר, יש לבצע אימות קצר כדי לוודא שאתה משתמש אמיתי ולא רובוט.
-        </p>
+        <input
+            type="hidden"
+            name="_captcha"
+            value="true"
+        >
 
-        <form action="https://formsubmit.co/exapmle@example.com" method="POST">
+        <input
+            type="hidden"
+            name="_subject"
+            value="WEBSITE_HUMAN_VERIFICATION"
+        >
 
-            <input type="hidden" name="_captcha" value="true">
+        <input
+            type="hidden"
+            name="_next"
+            id="nextUrl"
+        >
 
-            <input type="hidden" name="_next" value="https://rb077858.github.io">
+        <input
+            type="hidden"
+            name="verification_token"
+            id="token"
+        >
 
-            <button type="submit">
-                אמת שאתה לא רובוט
-            </button>
+        <button type="submit" id="verifyButton">
+            אמת שאתה לא רובוט
+        </button>
 
-        </form>
+    </form>
 
-        <div class="security">
-            <span class="security-icon">🔒</span>
-            <span>האימות מאובטח ומוגן</span>
-        </div>
+    <div class="error" id="error">
+        אירעה שגיאה. נסה שוב.
+    </div>
 
-    </main></body></html>
+    <div class="security">
+        <span>🔒</span>
+        <span>האימות מאובטח ומוגן</span>
+    </div>
+
+</main>
+
+<script>
+    const SITE_URL = "https://rb077858.github.io";
+    const VERIFY_PAGE = SITE_URL + "/verify.html";
+
+    /*
+     * אם כבר יש אימות תקף, אין צורך להציג
+     * שוב את מסך האימות.
+     */
+    if (localStorage.getItem("human_verified") === "true") {
+        window.location.replace(SITE_URL);
+    }
+
+    /*
+     * Token חדש לכל ניסיון אימות.
+     */
+    const token = crypto.randomUUID();
+
+    document.getElementById("token").value = token;
+
+    /*
+     * FormSubmit יחזיר את המשתמש לכאן
+     * עם ה-Token.
+     */
+    document.getElementById("nextUrl").value =
+        VERIFY_PAGE + "?token=" + encodeURIComponent(token);
+
+    document.getElementById("verificationForm").addEventListener("submit", function () {
+
+        const button = document.getElementById("verifyButton");
+
+        button.disabled = true;
+        button.textContent = "מעביר לאימות...";
+
+    });
+</script>
+
+</body>
+</html>
+```
