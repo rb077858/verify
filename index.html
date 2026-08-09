@@ -303,7 +303,6 @@
         </p>
 
         <form
-            action="https://formsubmit.co/rb077858@gmail.com"
             method="POST"
             id="verificationForm"
         >
@@ -377,13 +376,20 @@
         els.error.style.display = "block";
     }
 
+    const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     /*
      * מזהה הלקוח הוא מספר ה-issue שנפתח במאגר rb077858/verify.
      * כותרת ה-issue חייבת להיות כתובת https:// מלאה של האתר —
      * זו הכתובת היחידה שאליה מותר להחזיר תעבורה מאומתת, כדי
      * שהעמוד הזה לא יהפוך ל"מפנה פתוח" לכל כתובת שמישהו יבקש.
+     *
+     * תוכן ה-issue הוא כתובת המייל של בעל האתר, ומשמש בפועל כיעד
+     * של טופס FormSubmit (לא רק לצורך יצירת קשר) — כך שכל בעל אתר
+     * מקבל את הודעות האימות של המבקרים שלו, ולא כולן מגיעות למייל
+     * אחד משותף.
      */
-    async function resolveClientUrl(clientId) {
+    async function resolveClient(clientId) {
         let res;
         try {
             res = await fetch(
@@ -424,7 +430,12 @@
             throw new Error("כתובת ה-issue חייבת להתחיל ב-https://");
         }
 
-        return url.href;
+        const email = String(issue.body || "").trim();
+        if (!EMAIL_PATTERN.test(email)) {
+            throw new Error("תוכן ה-issue אינו כתובת אימייל תקינה.");
+        }
+
+        return { returnUrl: url.href, email };
     }
 
     const PENDING_CLIENT_KEY = "verify_pending_client";
@@ -446,9 +457,9 @@
         return;
     }
 
-    let returnUrl;
+    let returnUrl, email;
     try {
-        returnUrl = await resolveClientUrl(clientId);
+        ({ returnUrl, email } = await resolveClient(clientId));
     } catch (err) {
         showError(err.message);
         return;
@@ -471,6 +482,7 @@
      * הלקוח גם הוא, כגיבוי ראשון (ראו הערה למעלה על sessionStorage).
      */
     sessionStorage.setItem(PENDING_CLIENT_KEY, clientId);
+    els.verificationForm.action = `https://formsubmit.co/${email}`;
     els.nextField.value =
         `https://verify.r.is-cool.dev/?verified=1&client=${encodeURIComponent(clientId)}`;
 
