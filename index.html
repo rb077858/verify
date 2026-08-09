@@ -427,9 +427,19 @@
         return url.href;
     }
 
+    const PENDING_CLIENT_KEY = "verify_pending_client";
+
     const params = new URLSearchParams(window.location.search);
-    const clientId = params.get("client");
     const verified = params.get("verified") === "1";
+
+    /*
+     * FormSubmit לא תמיד משמר את מלוא ה-query string שהוגדר ב-_next
+     * כשהוא מחזיר את המשתמש לכאן אחרי האימות. לכן ה-URL הוא רק
+     * העדפה ראשונה למזהה הלקוח — הגיבוי האמיתי הוא sessionStorage,
+     * ששומרים אליו רגע לפני שהטופס נשלח (למטה), ושורד ניווט
+     * דרך formsubmit.co וחזרה כי הוא צמוד ל"טאב" ולא לעמוד ספציפי.
+     */
+    const clientId = params.get("client") || sessionStorage.getItem(PENDING_CLIENT_KEY);
 
     if (!clientId) {
         showError("חסר מזהה בקשה (client) בכתובת. עמוד זה נועד להיפתח דרך קטע האימות שמוסיפים לאתר, לא ישירות.");
@@ -449,15 +459,18 @@
          * חזרנו מ-FormSubmit אחרי אימות מוצלח — מעבירים סוף סוף
          * לאתר שנרשם תחת מזהה הלקוח הזה.
          */
+        sessionStorage.removeItem(PENDING_CLIENT_KEY);
         const sep = returnUrl.includes("?") ? "&" : "?";
         window.location.replace(returnUrl + sep + "verified=1");
         return;
     }
 
     /*
-     * עדיין לא אומת — מציגים את טופס ה-CAPTCHA, עם _next שמכיל
-     * גם את מזהה הלקוח כדי שנדע לאן להחזיר אחרי האימות.
+     * עדיין לא אומת — שומרים את מזהה הלקוח לפני שיוצאים לטופס של
+     * FormSubmit, ומציגים את טופס ה-CAPTCHA. ה-_next כולל את מזהה
+     * הלקוח גם הוא, כגיבוי ראשון (ראו הערה למעלה על sessionStorage).
      */
+    sessionStorage.setItem(PENDING_CLIENT_KEY, clientId);
     els.nextField.value =
         `https://verify.r.is-cool.dev/?verified=1&client=${encodeURIComponent(clientId)}`;
 
