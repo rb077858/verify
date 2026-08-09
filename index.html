@@ -202,6 +202,11 @@
             animation: spin 1s linear infinite;
         }
 
+        .description a {
+            color: #2563eb;
+            font-weight: 600;
+        }
+
         code {
             background: #f1f5f9;
             border-radius: 4px;
@@ -286,6 +291,20 @@
         <p class="description" id="errorMessage"></p>
     </div>
 
+    <div id="stateInfo" style="display:none">
+        <div class="icon">🔒</div>
+        <h1>verify.r.is-cool.dev</h1>
+        <p class="description">
+            זהו שירות אימות "אני לא רובוט" משותף לאתרים סטטיים.
+            אם הגעתם לכאן ישירות, כנראה שאתם מחפשים להוסיף את
+            השירות לאתר שלכם — לא לעבור אימות כרגע.
+        </p>
+        <p class="description">
+            הוראות הרשמה והטמעה נמצאות ב-
+            <a href="https://github.com/rb077858/verify#readme">README של המאגר</a>.
+        </p>
+    </div>
+
     <div id="stateForm" style="display:none">
 
         <div class="icon">
@@ -363,6 +382,7 @@
         loading: document.getElementById("stateLoading"),
         error: document.getElementById("stateError"),
         errorMessage: document.getElementById("errorMessage"),
+        info: document.getElementById("stateInfo"),
         form: document.getElementById("stateForm"),
         nextField: document.getElementById("nextField"),
         verificationForm: document.getElementById("verificationForm"),
@@ -376,7 +396,17 @@
         els.error.style.display = "block";
     }
 
+    function showInfo() {
+        els.loading.style.display = "none";
+        els.form.style.display = "none";
+        els.info.style.display = "block";
+    }
+
     const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // FormSubmit, אחרי שמאשרים כתובת מייל, מציע גם "form hash" אטום
+    // שאפשר להשתמש בו במקום המייל עצמו — כך שהוא לא צריך להופיע
+    // בתוכן ה-issue הציבורי. מקבלים כאן גם את זה וגם מייל רגיל.
+    const FORMSUBMIT_TOKEN_PATTERN = /^[a-zA-Z0-9]{10,64}$/;
 
     /*
      * מזהה הלקוח הוא מספר ה-issue שנפתח במאגר rb077858/verify.
@@ -384,10 +414,10 @@
      * זו הכתובת היחידה שאליה מותר להחזיר תעבורה מאומתת, כדי
      * שהעמוד הזה לא יהפוך ל"מפנה פתוח" לכל כתובת שמישהו יבקש.
      *
-     * תוכן ה-issue הוא כתובת המייל של בעל האתר, ומשמש בפועל כיעד
-     * של טופס FormSubmit (לא רק לצורך יצירת קשר) — כך שכל בעל אתר
-     * מקבל את הודעות האימות של המבקרים שלו, ולא כולן מגיעות למייל
-     * אחד משותף.
+     * תוכן ה-issue הוא כתובת המייל (או ה-form hash, ראו למעלה) של
+     * בעל האתר, ומשמש בפועל כיעד של טופס FormSubmit (לא רק לצורך
+     * יצירת קשר) — כך שכל בעל אתר מקבל את הודעות האימות של המבקרים
+     * שלו, ולא כולן מגיעות למייל אחד משותף.
      */
     async function resolveClient(clientId) {
         let res;
@@ -430,12 +460,12 @@
             throw new Error("כתובת ה-issue חייבת להתחיל ב-https://");
         }
 
-        const email = String(issue.body || "").trim();
-        if (!EMAIL_PATTERN.test(email)) {
-            throw new Error("תוכן ה-issue אינו כתובת אימייל תקינה.");
+        const formTarget = String(issue.body || "").trim();
+        if (!EMAIL_PATTERN.test(formTarget) && !FORMSUBMIT_TOKEN_PATTERN.test(formTarget)) {
+            throw new Error("תוכן ה-issue אינו כתובת אימייל תקינה ולא form hash תקין של FormSubmit.");
         }
 
-        return { returnUrl: url.href, email };
+        return { returnUrl: url.href, formTarget };
     }
 
     const PENDING_CLIENT_KEY = "verify_pending_client";
@@ -453,13 +483,18 @@
     const clientId = params.get("client") || sessionStorage.getItem(PENDING_CLIENT_KEY);
 
     if (!clientId) {
-        showError("חסר מזהה בקשה (client) בכתובת. עמוד זה נועד להיפתח דרך קטע האימות שמוסיפים לאתר, לא ישירות.");
+        /*
+         * אין מזהה לקוח בכלל — כנראה כניסה ישירה לעמוד ולא הפניה
+         * מקטע האימות באתר. זה לא באמת "שגיאה", אז מציגים מסך
+         * הסבר ידידותי במקום אזהרה.
+         */
+        showInfo();
         return;
     }
 
-    let returnUrl, email;
+    let returnUrl, formTarget;
     try {
-        ({ returnUrl, email } = await resolveClient(clientId));
+        ({ returnUrl, formTarget } = await resolveClient(clientId));
     } catch (err) {
         showError(err.message);
         return;
@@ -482,7 +517,7 @@
      * הלקוח גם הוא, כגיבוי ראשון (ראו הערה למעלה על sessionStorage).
      */
     sessionStorage.setItem(PENDING_CLIENT_KEY, clientId);
-    els.verificationForm.action = `https://formsubmit.co/${email}`;
+    els.verificationForm.action = `https://formsubmit.co/${formTarget}`;
     els.nextField.value =
         `https://verify.r.is-cool.dev/?verified=1&client=${encodeURIComponent(clientId)}`;
 
