@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -91,7 +90,6 @@
 
         button {
             width: 100%;
-
             border: none;
             border-radius: 14px;
 
@@ -119,7 +117,7 @@
         }
 
         button:disabled {
-            opacity: 0.6;
+            opacity: 0.65;
             cursor: wait;
             transform: none;
         }
@@ -136,9 +134,17 @@
             font-size: 13px;
         }
 
+        .status {
+            display: none;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
         .error {
             display: none;
-            margin-top: 18px;
+            margin-top: 20px;
             color: #dc2626;
             font-size: 14px;
         }
@@ -219,6 +225,12 @@
 
         <input
             type="hidden"
+            name="_template"
+            value="table"
+        >
+
+        <input
+            type="hidden"
             name="_next"
             id="nextUrl"
         >
@@ -235,6 +247,8 @@
 
     </form>
 
+    <div class="status" id="status"></div>
+
     <div class="error" id="error">
         אירעה שגיאה. נסה שוב.
     </div>
@@ -247,41 +261,187 @@
 </main>
 
 <script>
-    const SITE_URL = "https://rb077858.github.io";
-    const VERIFY_PAGE = SITE_URL + "/verify.html";
+    const SITE_URL = "https://r.is-cool.dev";
+    const VERIFY_URL = "https://verify.r.is-cool.dev/verify.html";
+
+    const API_URL =
+        "https://script.google.com/macros/s/AKfycbwiIj9TncuHO6Ji3pwiAjKAjkJ2H42sdMJV-SIska3Bq-YoChRXiH4Y09_VuNAPO14kAw/exec";
+
+    const params = new URLSearchParams(window.location.search);
+    const returnedToken = params.get("token");
 
     /*
-     * אם כבר יש אימות תקף, אין צורך להציג
-     * שוב את מסך האימות.
+     * אם המשתמש כבר אומת, אין צורך להציג
+     * שוב את דף האימות.
      */
-    if (localStorage.getItem("human_verified") === "true") {
+    if (
+        !returnedToken &&
+        localStorage.getItem("human_verified") === "true"
+    ) {
         window.location.replace(SITE_URL);
     }
 
     /*
-     * Token חדש לכל ניסיון אימות.
+     * אם חזרנו מ-FormSubmit עם Token,
+     * בודקים אותו מול Google Apps Script.
      */
-    const token = crypto.randomUUID();
+    async function checkToken(token) {
 
-    document.getElementById("token").value = token;
+        const status = document.getElementById("status");
+        const error = document.getElementById("error");
+        const title = document.getElementById("title");
+        const description = document.getElementById("description");
+        const icon = document.getElementById("icon");
+        const form = document.getElementById("verificationForm");
+
+        form.style.display = "none";
+        status.style.display = "block";
+
+        title.textContent = "בודק את האימות...";
+        description.textContent =
+            "האימות הושלם. אנחנו בודקים אותו מול מערכת האבטחה.";
+
+        status.textContent =
+            "זה עשוי לקחת כמה שניות...";
+
+        /*
+         * מנסים מספר פעמים, מפני ש-Gmail ו-Apps Script
+         * עשויים לקחת קצת זמן לעבד את ההודעה.
+         */
+        const maxAttempts = 30;
+
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+
+            try {
+
+                const response = await fetch(
+                    API_URL +
+                    "?action=verify&token=" +
+                    encodeURIComponent(token) +
+                    "&t=" +
+                    Date.now(),
+                    {
+                        method: "GET",
+                        cache: "no-store"
+                    }
+                );
+
+                const result = (
+                    await response.text()
+                ).trim();
+
+                if (result === "VERIFIED") {
+
+                    localStorage.setItem(
+                        "human_verified",
+                        "true"
+                    );
+
+                    localStorage.setItem(
+                        "human_verified_at",
+                        Date.now().toString()
+                    );
+
+                    icon.textContent = "✓";
+                    icon.style.background = "#ecfdf5";
+                    icon.style.color = "#16a34a";
+
+                    title.textContent = "האימות הצליח";
+
+                    description.textContent =
+                        "אימתנו שאתה משתמש אמיתי. מעביר אותך לאתר...";
+
+                    status.textContent = "";
+
+                    setTimeout(() => {
+                        window.location.replace(SITE_URL);
+                    }, 700);
+
+                    return;
+                }
+
+            } catch (err) {
+                console.error(
+                    "Verification request failed:",
+                    err
+                );
+            }
+
+            status.textContent =
+                "עדיין מחכה לאישור... (" +
+                (attempt + 1) +
+                "/" +
+                maxAttempts +
+                ")";
+
+            await new Promise(
+                resolve => setTimeout(resolve, 2000)
+            );
+        }
+
+        title.textContent = "לא הצלחנו לאמת";
+
+        description.textContent =
+            "המערכת לא הצליחה למצוא את האימות. ייתכן שהמייל עדיין בעיבוד.";
+
+        status.style.display = "none";
+        error.style.display = "block";
+        error.textContent =
+            "נסה לחזור לדף האימות ולהשלים את התהליך שוב.";
+
+        form.style.display = "block";
+        document.getElementById("verifyButton").disabled = false;
+        document.getElementById("verifyButton").textContent =
+            "נסה שוב";
+    }
 
     /*
-     * FormSubmit יחזיר את המשתמש לכאן
-     * עם ה-Token.
+     * אם חזרנו מ-FormSubmit.
      */
-    document.getElementById("nextUrl").value =
-        VERIFY_PAGE + "?token=" + encodeURIComponent(token);
+    if (returnedToken) {
 
-    document.getElementById("verificationForm").addEventListener("submit", function () {
+        /*
+         * שומרים את ה-Token באופן זמני.
+         */
+        sessionStorage.setItem(
+            "verification_token",
+            returnedToken
+        );
 
-        const button = document.getElementById("verifyButton");
+        checkToken(returnedToken);
 
-        button.disabled = true;
-        button.textContent = "מעביר לאימות...";
+    } else {
 
-    });
+        /*
+         * Token חדש.
+         */
+        const token = crypto.randomUUID();
+
+        document.getElementById("token").value =
+            token;
+
+        /*
+         * FormSubmit יחזיר לכאן עם אותו Token.
+         */
+        document.getElementById("nextUrl").value =
+            VERIFY_URL +
+            "?token=" +
+            encodeURIComponent(token);
+    }
+
+    document
+        .getElementById("verificationForm")
+        .addEventListener("submit", function () {
+
+            const button =
+                document.getElementById("verifyButton");
+
+            button.disabled = true;
+            button.textContent =
+                "מעביר לאימות...";
+
+        });
 </script>
 
 </body>
 </html>
-```
