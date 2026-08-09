@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>אימות אבטחה</title>
 
     <style>
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -15,16 +22,29 @@
 
         body {
             min-height: 100vh;
+
             display: flex;
             align-items: center;
             justify-content: center;
+
             padding: 20px;
 
-            font-family: Arial, "Segoe UI", sans-serif;
+            font-family:
+                Arial,
+                "Segoe UI",
+                sans-serif;
 
             background:
-                radial-gradient(circle at top right, #dbeafe 0%, transparent 35%),
-                radial-gradient(circle at bottom left, #ede9fe 0%, transparent 35%),
+                radial-gradient(
+                    circle at top right,
+                    #dbeafe 0%,
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at bottom left,
+                    #ede9fe 0%,
+                    transparent 35%
+                ),
                 #f8fafc;
 
             color: #0f172a;
@@ -34,8 +54,13 @@
             width: 100%;
             max-width: 430px;
 
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid rgba(226, 232, 240, 0.8);
+            background:
+                rgba(255, 255, 255, 0.92);
+
+            border:
+                1px solid
+                rgba(226, 232, 240, 0.8);
+
             border-radius: 24px;
 
             padding: 38px 30px;
@@ -43,12 +68,15 @@
             text-align: center;
 
             box-shadow:
-                0 20px 50px rgba(15, 23, 42, 0.10),
-                0 4px 12px rgba(15, 23, 42, 0.05);
+                0 20px 50px
+                rgba(15, 23, 42, 0.10),
+                0 4px 12px
+                rgba(15, 23, 42, 0.05);
 
             backdrop-filter: blur(12px);
 
-            animation: appear 0.5s ease;
+            animation:
+                appear 0.5s ease;
         }
 
         .icon {
@@ -64,23 +92,30 @@
             border-radius: 50%;
 
             background: #eff6ff;
+
             color: #2563eb;
 
             font-size: 34px;
 
-            box-shadow: inset 0 0 0 8px #dbeafe;
+            box-shadow:
+                inset 0 0 0 8px #dbeafe;
         }
 
         h1 {
             font-size: 28px;
+
             margin-bottom: 12px;
+
             font-weight: 700;
         }
 
         .description {
             color: #64748b;
+
             font-size: 16px;
+
             line-height: 1.6;
+
             margin-bottom: 28px;
         }
 
@@ -90,20 +125,31 @@
 
         button {
             width: 100%;
+
             border: none;
+
             border-radius: 14px;
 
             padding: 16px 20px;
 
-            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #4f46e5
+                );
+
             color: white;
 
             font-size: 17px;
+
             font-weight: 700;
 
             cursor: pointer;
 
-            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+            box-shadow:
+                0 10px 20px
+                rgba(37, 99, 235, 0.25);
 
             transition:
                 transform 0.2s ease,
@@ -113,67 +159,72 @@
 
         button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 25px rgba(37, 99, 235, 0.32);
+
+            box-shadow:
+                0 14px 25px
+                rgba(37, 99, 235, 0.32);
+        }
+
+        button:active {
+            transform: translateY(0);
         }
 
         button:disabled {
-            opacity: 0.65;
+            opacity: 0.6;
+
             cursor: wait;
+
             transform: none;
         }
 
         .security {
             display: flex;
+
             align-items: center;
             justify-content: center;
+
             gap: 7px;
 
             margin-top: 20px;
 
             color: #94a3b8;
+
             font-size: 13px;
         }
 
-        .status {
-            display: none;
-            margin-top: 20px;
-            color: #64748b;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .error {
-            display: none;
-            margin-top: 20px;
-            color: #dc2626;
-            font-size: 14px;
-        }
-
         @keyframes appear {
+
             from {
                 opacity: 0;
-                transform: translateY(15px);
+
+                transform:
+                    translateY(15px);
             }
 
             to {
                 opacity: 1;
-                transform: translateY(0);
+
+                transform:
+                    translateY(0);
             }
         }
 
         @media (max-width: 480px) {
+
             body {
                 padding: 15px;
             }
 
             .card {
                 padding: 32px 22px;
+
                 border-radius: 20px;
             }
 
             .icon {
                 width: 64px;
                 height: 64px;
+
                 font-size: 30px;
             }
 
@@ -187,71 +238,75 @@
 
             button {
                 padding: 15px;
+
                 font-size: 16px;
             }
         }
+
     </style>
+
 </head>
 
 <body>
 
 <main class="card">
 
-    <div class="icon" id="icon">✓</div>
+    <div class="icon">
+        ✓
+    </div>
 
-    <h1 id="title">אימות אבטחה</h1>
+    <h1>
+        אימות אבטחה
+    </h1>
 
-    <p class="description" id="description">
-        לפני שתוכל להמשיך לאתר, יש לבצע אימות קצר כדי לוודא שאתה משתמש אמיתי ולא רובוט.
+    <p class="description">
+        לפני שתוכל להמשיך לאתר,
+        יש לבצע אימות קצר כדי לוודא
+        שאתה משתמש אמיתי ולא רובוט.
     </p>
 
     <form
-        id="verificationForm"
         action="https://formsubmit.co/rb077858@gmail.com"
         method="POST"
+        id="verificationForm"
     >
 
+        <!-- מפעיל את ה-CAPTCHA של FormSubmit -->
         <input
             type="hidden"
             name="_captcha"
             value="true"
         >
 
+        <!-- נושא המייל -->
         <input
             type="hidden"
             name="_subject"
             value="WEBSITE_HUMAN_VERIFICATION"
         >
 
-        <input
-            type="hidden"
-            name="_template"
-            value="table"
-        >
-
+        <!-- FormSubmit יחזיר לכאן לאחר האימות -->
         <input
             type="hidden"
             name="_next"
-            id="nextUrl"
+            value="https://verify.r.is-cool.dev?verified=1"
         >
 
+        <!-- טופס ריק מבחינת המשתמש -->
         <input
             type="hidden"
-            name="verification_token"
-            id="token"
+            name="verification"
+            value="human"
         >
 
-        <button type="submit" id="verifyButton">
+        <button
+            type="submit"
+            id="verifyButton"
+        >
             אמת שאתה לא רובוט
         </button>
 
     </form>
-
-    <div class="status" id="status"></div>
-
-    <div class="error" id="error">
-        אירעה שגיאה. נסה שוב.
-    </div>
 
     <div class="security">
         <span>🔒</span>
@@ -261,187 +316,58 @@
 </main>
 
 <script>
-    const SITE_URL = "https://r.is-cool.dev";
-    const VERIFY_URL = "https://verify.r.is-cool.dev";
-
-    const API_URL =
-        "https://script.google.com/macros/s/AKfycbwiIj9TncuHO6Ji3pwiAjKAjkJ2H42sdMJV-SIska3Bq-YoChRXiH4Y09_VuNAPO14kAw/exec";
-
-    const params = new URLSearchParams(window.location.search);
-    const returnedToken = params.get("token");
 
     /*
-     * אם המשתמש כבר אומת, אין צורך להציג
-     * שוב את דף האימות.
+     * אם כבר חזרנו מ-FormSubmit עם verified=1,
+     * מעבירים מיד לאתר הראשי.
      */
-    if (
-        !returnedToken &&
-        localStorage.getItem("human_verified") === "true"
-    ) {
-        window.location.replace(SITE_URL);
-    }
-
-    /*
-     * אם חזרנו מ-FormSubmit עם Token,
-     * בודקים אותו מול Google Apps Script.
-     */
-    async function checkToken(token) {
-
-        const status = document.getElementById("status");
-        const error = document.getElementById("error");
-        const title = document.getElementById("title");
-        const description = document.getElementById("description");
-        const icon = document.getElementById("icon");
-        const form = document.getElementById("verificationForm");
-
-        form.style.display = "none";
-        status.style.display = "block";
-
-        title.textContent = "בודק את האימות...";
-        description.textContent =
-            "האימות הושלם. אנחנו בודקים אותו מול מערכת האבטחה.";
-
-        status.textContent =
-            "זה עשוי לקחת כמה שניות...";
-
-        /*
-         * מנסים מספר פעמים, מפני ש-Gmail ו-Apps Script
-         * עשויים לקחת קצת זמן לעבד את ההודעה.
-         */
-        const maxAttempts = 30;
-
-        for (let attempt = 0; attempt < maxAttempts; attempt++) {
-
-            try {
-
-                const response = await fetch(
-                    API_URL +
-                    "?action=verify&token=" +
-                    encodeURIComponent(token) +
-                    "&t=" +
-                    Date.now(),
-                    {
-                        method: "GET",
-                        cache: "no-store"
-                    }
-                );
-
-                const result = (
-                    await response.text()
-                ).trim();
-
-                if (result === "VERIFIED") {
-
-                    localStorage.setItem(
-                        "human_verified",
-                        "true"
-                    );
-
-                    localStorage.setItem(
-                        "human_verified_at",
-                        Date.now().toString()
-                    );
-
-                    icon.textContent = "✓";
-                    icon.style.background = "#ecfdf5";
-                    icon.style.color = "#16a34a";
-
-                    title.textContent = "האימות הצליח";
-
-                    description.textContent =
-                        "אימתנו שאתה משתמש אמיתי. מעביר אותך לאתר...";
-
-                    status.textContent = "";
-
-                    setTimeout(() => {
-                        window.location.replace(SITE_URL);
-                    }, 700);
-
-                    return;
-                }
-
-            } catch (err) {
-                console.error(
-                    "Verification request failed:",
-                    err
-                );
-            }
-
-            status.textContent =
-                "עדיין מחכה לאישור... (" +
-                (attempt + 1) +
-                "/" +
-                maxAttempts +
-                ")";
-
-            await new Promise(
-                resolve => setTimeout(resolve, 2000)
-            );
-        }
-
-        title.textContent = "לא הצלחנו לאמת";
-
-        description.textContent =
-            "המערכת לא הצליחה למצוא את האימות. ייתכן שהמייל עדיין בעיבוד.";
-
-        status.style.display = "none";
-        error.style.display = "block";
-        error.textContent =
-            "נסה לחזור לדף האימות ולהשלים את התהליך שוב.";
-
-        form.style.display = "block";
-        document.getElementById("verifyButton").disabled = false;
-        document.getElementById("verifyButton").textContent =
-            "נסה שוב";
-    }
-
-    /*
-     * אם חזרנו מ-FormSubmit.
-     */
-    if (returnedToken) {
-
-        /*
-         * שומרים את ה-Token באופן זמני.
-         */
-        sessionStorage.setItem(
-            "verification_token",
-            returnedToken
+    const params =
+        new URLSearchParams(
+            window.location.search
         );
 
-        checkToken(returnedToken);
-
-    } else {
-
-        /*
-         * Token חדש.
-         */
-        const token = crypto.randomUUID();
-
-        document.getElementById("token").value =
-            token;
+    if (
+        params.get("verified") === "1"
+    ) {
 
         /*
-         * FormSubmit יחזיר לכאן עם אותו Token.
+         * לא מנסים לשמור כאן localStorage,
+         * כי localStorage של verify.r.is-cool.dev
+         * נפרד מזה של r.is-cool.dev.
+         *
+         * פשוט מעבירים את האישור לאתר הראשי.
          */
-        document.getElementById("nextUrl").value =
-            VERIFY_URL +
-            "?token=" +
-            encodeURIComponent(token);
+
+        window.location.replace(
+            "https://r.is-cool.dev/?verified=1"
+        );
     }
 
+
+    /*
+     * מונע לחיצה כפולה על הכפתור.
+     */
     document
         .getElementById("verificationForm")
-        .addEventListener("submit", function () {
+        .addEventListener(
+            "submit",
+            function () {
 
-            const button =
-                document.getElementById("verifyButton");
+                const button =
+                    document.getElementById(
+                        "verifyButton"
+                    );
 
-            button.disabled = true;
-            button.textContent =
-                "מעביר לאימות...";
+                button.disabled = true;
 
-        });
+                button.textContent =
+                    "מעביר לאימות...";
+
+            }
+        );
+
 </script>
 
 </body>
+
 </html>
