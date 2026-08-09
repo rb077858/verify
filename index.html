@@ -192,6 +192,29 @@
             font-size: 13px;
         }
 
+        .icon.error {
+            background: #fef2f2;
+            color: #dc2626;
+            box-shadow: inset 0 0 0 8px #fee2e2;
+        }
+
+        .icon.spin {
+            animation: spin 1s linear infinite;
+        }
+
+        code {
+            background: #f1f5f9;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.85em;
+            word-break: break-all;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
         @keyframes appear {
 
             from {
@@ -251,121 +274,202 @@
 
 <main class="card">
 
-    <div class="icon">
-        ✓
+    <div id="stateLoading">
+        <div class="icon spin">⏳</div>
+        <h1>רגע אחד...</h1>
+        <p class="description">בודקים את בקשת האימות.</p>
     </div>
 
-    <h1>
-        אימות אבטחה
-    </h1>
+    <div id="stateError" style="display:none">
+        <div class="icon error">⚠️</div>
+        <h1>לא ניתן להמשיך</h1>
+        <p class="description" id="errorMessage"></p>
+    </div>
 
-    <p class="description">
-        לפני שתוכל להמשיך לאתר,
-        יש לבצע אימות קצר כדי לוודא
-        שאתה משתמש אמיתי ולא רובוט.
-    </p>
+    <div id="stateForm" style="display:none">
 
-    <form
-        action="https://formsubmit.co/rb077858@gmail.com"
-        method="POST"
-        id="verificationForm"
-    >
+        <div class="icon">
+            ✓
+        </div>
 
-        <!-- מפעיל את ה-CAPTCHA של FormSubmit -->
-        <input
-            type="hidden"
-            name="_captcha"
-            value="true"
+        <h1>
+            אימות אבטחה
+        </h1>
+
+        <p class="description">
+            לפני שתוכל להמשיך לאתר,
+            יש לבצע אימות קצר כדי לוודא
+            שאתה משתמש אמיתי ולא רובוט.
+        </p>
+
+        <form
+            action="https://formsubmit.co/rb077858@gmail.com"
+            method="POST"
+            id="verificationForm"
         >
 
-        <!-- נושא המייל -->
-        <input
-            type="hidden"
-            name="_subject"
-            value="WEBSITE_HUMAN_VERIFICATION"
-        >
+            <!-- מפעיל את ה-CAPTCHA של FormSubmit -->
+            <input
+                type="hidden"
+                name="_captcha"
+                value="true"
+            >
 
-        <!-- FormSubmit יחזיר לכאן לאחר האימות -->
-        <input
-            type="hidden"
-            name="_next"
-            value="https://verify.r.is-cool.dev?verified=1"
-        >
+            <!-- נושא המייל -->
+            <input
+                type="hidden"
+                name="_subject"
+                value="WEBSITE_HUMAN_VERIFICATION"
+            >
 
-        <!-- טופס ריק מבחינת המשתמש -->
-        <input
-            type="hidden"
-            name="verification"
-            value="human"
-        >
+            <!-- FormSubmit יחזיר לכאן לאחר האימות, כולל מזהה הלקוח -->
+            <input
+                type="hidden"
+                name="_next"
+                id="nextField"
+                value=""
+            >
 
-        <button
-            type="submit"
-            id="verifyButton"
-        >
-            אמת שאתה לא רובוט
-        </button>
+            <!-- טופס ריק מבחינת המשתמש -->
+            <input
+                type="hidden"
+                name="verification"
+                value="human"
+            >
 
-    </form>
+            <button
+                type="submit"
+                id="verifyButton"
+            >
+                אמת שאתה לא רובוט
+            </button>
 
-    <div class="security">
-        <span>🔒</span>
-        <span>האימות מאובטח ומוגן</span>
+        </form>
+
+        <div class="security">
+            <span>🔒</span>
+            <span>האימות מאובטח ומוגן</span>
+        </div>
+
     </div>
 
 </main>
 
 <script>
+(async () => {
 
-    /*
-     * אם כבר חזרנו מ-FormSubmit עם verified=1,
-     * מעבירים מיד לאתר הראשי.
-     */
-    const params =
-        new URLSearchParams(
-            window.location.search
-        );
+    const GITHUB_REPO = "rb077858/verify";
 
-    if (
-        params.get("verified") === "1"
-    ) {
+    const els = {
+        loading: document.getElementById("stateLoading"),
+        error: document.getElementById("stateError"),
+        errorMessage: document.getElementById("errorMessage"),
+        form: document.getElementById("stateForm"),
+        nextField: document.getElementById("nextField"),
+        verificationForm: document.getElementById("verificationForm"),
+        verifyButton: document.getElementById("verifyButton"),
+    };
 
-        /*
-         * לא מנסים לשמור כאן localStorage,
-         * כי localStorage של verify.r.is-cool.dev
-         * נפרד מזה של r.is-cool.dev.
-         *
-         * פשוט מעבירים את האישור לאתר הראשי.
-         */
-
-        window.location.replace(
-            "https://r.is-cool.dev/?verified=1"
-        );
+    function showError(message) {
+        els.loading.style.display = "none";
+        els.form.style.display = "none";
+        els.errorMessage.textContent = message;
+        els.error.style.display = "block";
     }
 
+    /*
+     * מזהה הלקוח הוא מספר ה-issue שנפתח במאגר rb077858/verify.
+     * כותרת ה-issue חייבת להיות כתובת https:// מלאה של האתר —
+     * זו הכתובת היחידה שאליה מותר להחזיר תעבורה מאומתת, כדי
+     * שהעמוד הזה לא יהפוך ל"מפנה פתוח" לכל כתובת שמישהו יבקש.
+     */
+    async function resolveClientUrl(clientId) {
+        let res;
+        try {
+            res = await fetch(
+                `https://api.github.com/repos/${GITHUB_REPO}/issues/${encodeURIComponent(clientId)}`,
+                { headers: { Accept: "application/vnd.github+json" } }
+            );
+        } catch (e) {
+            throw new Error("לא הצלחנו להתחבר ל-GitHub כדי לאמת את הבקשה. בדקו את החיבור לאינטרנט ונסו שוב.");
+        }
+
+        if (res.status === 404) {
+            throw new Error(`מספר בקשה ${clientId} לא נמצא במאגר ${GITHUB_REPO}. ודאו שפתחתם issue ושהמספר נכון.`);
+        }
+        if (res.status === 403 || res.status === 429) {
+            throw new Error("חריגה זמנית ממכסת הבקשות ל-GitHub API. נסו שוב בעוד כמה דקות.");
+        }
+        if (!res.ok) {
+            throw new Error(`שגיאה בבדיקת מספר הבקשה (קוד ${res.status}).`);
+        }
+
+        const issue = await res.json();
+
+        // ל-Pull Request יש מספר מאותו רצף כמו issue, אבל הוא לא רישום לקוח תקין
+        if (issue.pull_request) {
+            throw new Error("המספר הזה שייך ל-Pull Request ולא ל-issue רגיל.");
+        }
+        if (issue.state !== "open") {
+            throw new Error("הבקשה הזו נסגרה ואינה פעילה יותר.");
+        }
+
+        let url;
+        try {
+            url = new URL(String(issue.title || "").trim());
+        } catch (e) {
+            throw new Error("כותרת ה-issue אינה כתובת URL תקינה.");
+        }
+        if (url.protocol !== "https:") {
+            throw new Error("כתובת ה-issue חייבת להתחיל ב-https://");
+        }
+
+        return url.href;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const clientId = params.get("client");
+    const verified = params.get("verified") === "1";
+
+    if (!clientId) {
+        showError("חסר מזהה בקשה (client) בכתובת. עמוד זה נועד להיפתח דרך קטע האימות שמוסיפים לאתר, לא ישירות.");
+        return;
+    }
+
+    let returnUrl;
+    try {
+        returnUrl = await resolveClientUrl(clientId);
+    } catch (err) {
+        showError(err.message);
+        return;
+    }
+
+    if (verified) {
+        /*
+         * חזרנו מ-FormSubmit אחרי אימות מוצלח — מעבירים סוף סוף
+         * לאתר שנרשם תחת מזהה הלקוח הזה.
+         */
+        const sep = returnUrl.includes("?") ? "&" : "?";
+        window.location.replace(returnUrl + sep + "verified=1");
+        return;
+    }
 
     /*
-     * מונע לחיצה כפולה על הכפתור.
+     * עדיין לא אומת — מציגים את טופס ה-CAPTCHA, עם _next שמכיל
+     * גם את מזהה הלקוח כדי שנדע לאן להחזיר אחרי האימות.
      */
-    document
-        .getElementById("verificationForm")
-        .addEventListener(
-            "submit",
-            function () {
+    els.nextField.value =
+        `https://verify.r.is-cool.dev/?verified=1&client=${encodeURIComponent(clientId)}`;
 
-                const button =
-                    document.getElementById(
-                        "verifyButton"
-                    );
+    els.verificationForm.addEventListener("submit", function () {
+        els.verifyButton.disabled = true;
+        els.verifyButton.textContent = "מעביר לאימות...";
+    });
 
-                button.disabled = true;
+    els.loading.style.display = "none";
+    els.form.style.display = "block";
 
-                button.textContent =
-                    "מעביר לאימות...";
-
-            }
-        );
-
+})();
 </script>
 
 </body>
